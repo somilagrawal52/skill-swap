@@ -5,6 +5,7 @@ const User = require("../Models/user");
 const Skill = require("../Models/skill");
 const Review = require("../Models/review");
 const SwapRequest = require("../Models/swaprequest");
+const { issueCertificatesForSwap } = require("../controllers/certificateController");
 
 const sampleUsers = [
   {
@@ -324,6 +325,57 @@ async function seed() {
         });
         console.log("Added Somil's skill: Full-Stack Development");
       }
+    }
+
+    // Seed completed swap and certificates between Elena & Marcus
+    const elenaUser = userMap.get("elena@skillswap.io");
+    const marcusUser = userMap.get("marcus@skillswap.io");
+    if (elenaUser && marcusUser) {
+      let completedSwap = await SwapRequest.findOne({
+        fromUser: elenaUser._id,
+        toUser: marcusUser._id,
+        status: "completed",
+      });
+      if (!completedSwap) {
+        completedSwap = await SwapRequest.create({
+          fromUser: elenaUser._id,
+          toUser: marcusUser._id,
+          offeredSkill: "Design Systems & UI/UX in Figma",
+          requestedSkill: "Python Data Science & Machine Learning",
+          exchangeType: "direct_barter",
+          status: "completed",
+          message: "Would love to exchange Figma design tokens for Python ML fundamentals!",
+          sessionNotes: "3 intensive 1-on-1 collaborative sessions completed. Covered Figma auto-layout and pandas/numpy basics.",
+          completedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+        });
+        console.log("Created completed swap between Elena and Marcus");
+      }
+      const issued = await issueCertificatesForSwap(completedSwap._id);
+      console.log(`Issued ${issued.length} certificates for Elena & Marcus swap`);
+    }
+
+    if (somil && marcusUser) {
+      let somilSwap = await SwapRequest.findOne({
+        fromUser: somil._id,
+        toUser: marcusUser._id,
+        status: "completed",
+      });
+      if (!somilSwap) {
+        somilSwap = await SwapRequest.create({
+          fromUser: somil._id,
+          toUser: marcusUser._id,
+          offeredSkill: "Full-Stack Development with React & Node",
+          requestedSkill: "Python Data Science & Machine Learning",
+          exchangeType: "direct_barter",
+          status: "completed",
+          message: "Let's swap fullstack web dev for Python data science!",
+          sessionNotes: "Comprehensive barter exchange. Built fullstack dashboard and Python data pipeline.",
+          completedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+        });
+        console.log("Created completed swap for Somil and Marcus");
+      }
+      const somilIssued = await issueCertificatesForSwap(somilSwap._id);
+      console.log(`Issued ${somilIssued.length} certificates for Somil & Marcus swap`);
     }
 
     console.log("Seeding completed successfully!");

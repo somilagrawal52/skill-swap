@@ -1,6 +1,7 @@
 const SwapRequest = require("../Models/swaprequest");
 const User = require("../Models/user");
 const Notification = require("../Models/notification");
+const { issueCertificatesForSwap } = require("./certificateController");
 
 // Send a swap request
 exports.sendRequest = async (req, res) => {
@@ -210,11 +211,17 @@ exports.completeSwap = async (req, res) => {
       link: "/dashboard",
     });
 
+    // Auto-issue verified certificates of completion
+    const certificates = await issueCertificatesForSwap(request._id);
+
     const populated = await SwapRequest.findById(request._id)
       .populate("fromUser", "name email avatar headline ratingAverage ratingCount")
       .populate("toUser", "name email avatar headline ratingAverage ratingCount");
 
-    res.json(populated);
+    const result = populated.toObject();
+    result.certificates = certificates;
+
+    res.json(result);
   } catch (err) {
     res.status(500).json({ msg: err.message });
   }

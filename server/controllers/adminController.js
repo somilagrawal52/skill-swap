@@ -3,6 +3,7 @@ const Skill = require("../Models/skill");
 const SwapRequest = require("../Models/swaprequest");
 const Review = require("../Models/review");
 const Notification = require("../Models/notification");
+const { issueCertificatesForSwap } = require("./certificateController");
 
 const escapeRegex = (str) => (str ? str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") : "");
 
@@ -345,6 +346,9 @@ exports.resolveSwap = async (req, res) => {
 
       await User.findByIdAndUpdate(swap.fromUser._id, { $inc: { completedSwapsCount: 1 } });
       await User.findByIdAndUpdate(swap.toUser._id, { $inc: { completedSwapsCount: 1 } });
+
+      // Auto-issue verified certificates
+      await issueCertificatesForSwap(swap._id);
     } else if (resolution === "force_cancel") {
       swap.status = "cancelled";
       swap.sessionNotes = `${swap.sessionNotes || ""}\n[Admin Resolution]: Manually cancelled. ${notes || ""}`.trim();

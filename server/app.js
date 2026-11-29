@@ -76,6 +76,7 @@ const notificationRoutes = require("./routes/notifications");
 const userRoutes = require("./routes/users");
 const adminRoutes = require("./routes/admin");
 const messageRoutes = require("./routes/messages");
+const certificateRoutes = require("./routes/certificates");
 
 // Register Endpoints
 app.use("/api/auth", authRoutes);
@@ -86,6 +87,7 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/messages", messageRoutes);
+app.use("/api/certificates", certificateRoutes);
 
 // Production Health & Diagnostic Check
 app.get("/api/health", (req, res) => {

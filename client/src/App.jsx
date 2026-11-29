@@ -15,6 +15,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Admin from "./pages/Admin";
 import Messages from "./pages/Messages";
+import CertificateView from "./pages/CertificateView";
 
 function App() {
   return (
@@ -31,6 +32,8 @@ function App() {
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
               <Route path="/profile/:id" element={<Profile />} />
+              <Route path="/certificates/:id" element={<CertificateView />} />
+              <Route path="/verify/:id" element={<CertificateView />} />
 
               {/* Protected Routes */}
               <Route

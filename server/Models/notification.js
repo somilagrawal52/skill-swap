@@ -24,6 +24,7 @@ const NotificationSchema = new mongoose.Schema(
         "credit_update",
         "admin_notice",
         "chat_message",
+        "certificate_issued",
       ],
       required: true,
     },

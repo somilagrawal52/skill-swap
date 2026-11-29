@@ -93,3 +93,9 @@ export const deleteAdminSkill = (id) => API.delete(`/admin/skills/${id}`);
 
 export const getAdminSwaps = (params = {}) => API.get("/admin/swaps", { params });
 export const resolveAdminSwap = (id, resolution, notes) => API.post(`/admin/swaps/${id}/resolve`, { resolution, notes });
+
+// ================= CERTIFICATES & CREDENTIALS =================
+export const getCertificateById = (certificateId) => API.get(`/certificates/${certificateId}`);
+export const getUserCertificates = (userId) => API.get(`/certificates/user/${userId}`);
+export const getMyCertificates = () => API.get("/certificates/mine");
+export const getCertificatesBySwap = (swapId) => API.get(`/certificates/swap/${swapId}`);
