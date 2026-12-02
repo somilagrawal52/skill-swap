@@ -6,6 +6,7 @@ import {
   markNotificationRead,
   markAllNotificationsRead,
   getUnreadMessageCount,
+  getSessionSummaryCounts,
 } from "../services/api";
 import {
   ArrowLeftRight,
@@ -22,6 +23,7 @@ import {
   Users,
   Shield,
   MessageSquare,
+  Calendar,
 } from "lucide-react";
 
 const Navbar = () => {
@@ -35,6 +37,7 @@ const Navbar = () => {
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [unreadMessages, setUnreadMessages] = useState(0);
+  const [pendingScheduleCount, setPendingScheduleCount] = useState(0);
 
   const notifRef = useRef(null);
   const userRef = useRef(null);
@@ -60,17 +63,19 @@ const Navbar = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Fetch notifications and unread messages periodically or on mount
+  // Fetch notifications, unread messages, and pending schedule confirmations periodically
   const fetchBadges = async () => {
     if (!isAuthenticated) return;
     try {
-      const [notifRes, msgRes] = await Promise.all([
+      const [notifRes, msgRes, schedRes] = await Promise.all([
         getNotifications(),
         getUnreadMessageCount(),
+        getSessionSummaryCounts().catch(() => ({ data: { awaitingConfirmationCount: 0 } })),
       ]);
       setNotifications(notifRes.data.notifications || []);
       setUnreadCount(notifRes.data.unreadCount || 0);
       setUnreadMessages(msgRes.data.unreadCount || 0);
+      setPendingScheduleCount(schedRes.data.awaitingConfirmationCount || 0);
     } catch (err) {
       // silently ignore
     }
@@ -113,6 +118,7 @@ const Navbar = () => {
     ...(isAuthenticated
       ? [
           { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
+          { name: "Schedule", path: "/schedule", icon: Calendar, badge: pendingScheduleCount },
           { name: "Messages", path: "/messages", icon: MessageSquare, badge: unreadMessages },
           { name: "My Skills", path: "/skills", icon: Sparkles },
           ...(user?.role === "admin"
@@ -306,6 +312,19 @@ const Navbar = () => {
                           className="flex items-center gap-2 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
                         >
                           <LayoutDashboard className="w-4 h-4 text-slate-400" /> Dashboard & Swaps
+                        </Link>
+                        <Link
+                          to="/schedule"
+                          className="flex items-center justify-between px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                        >
+                          <div className="flex items-center gap-2">
+                            <Calendar className="w-4 h-4 text-slate-400" /> Schedule & Calendar
+                          </div>
+                          {pendingScheduleCount > 0 && (
+                            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-500 text-white">
+                              {pendingScheduleCount}
+                            </span>
+                          )}
                         </Link>
                         <Link
                           to="/messages"

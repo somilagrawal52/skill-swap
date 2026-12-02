@@ -8,6 +8,13 @@ import {
 } from "../services/api";
 import SwapModal from "../components/SwapModal";
 import {
+  getTimezoneOptions,
+  normalizeTimezone,
+  formatHourLabel,
+  formatExternalBookingUrl,
+  getCalendarProviderName,
+} from "../utils/timezone";
+import {
   User,
   Star,
   MapPin,
@@ -74,17 +81,22 @@ const Profile = () => {
       setCertificates(certsRes.data || []);
 
       // Populate edit fields if own profile
-      if (isOwnProfile && data.user) {
-        setName(data.user.name || "");
-        setHeadline(data.user.headline || "");
-        setBio(data.user.bio || "");
-        setAvatar(data.user.avatar || "");
-        setLocation(data.user.location || "");
-        setTimezone(data.user.timezone || "");
-        setDiscord(data.user.contactInfo?.discord || "");
-        setLinkedin(data.user.contactInfo?.linkedin || "");
-        setGithub(data.user.contactInfo?.github || "");
-        setCalendly(data.user.contactInfo?.calendly || "");
+      const loadedUser = profileRes.data.user;
+      if (isOwnProfile && loadedUser) {
+        setName(loadedUser.name || "");
+        setHeadline(loadedUser.headline || "");
+        setBio(loadedUser.bio || "");
+        setAvatar(loadedUser.avatar || "");
+        setLocation(loadedUser.location || "");
+        setTimezone(normalizeTimezone(loadedUser.timezone || ""));
+        setDiscord(loadedUser.contactInfo?.discord || "");
+        setLinkedin(loadedUser.contactInfo?.linkedin || "");
+        setGithub(loadedUser.contactInfo?.github || "");
+        setCalendly(
+          loadedUser.availability?.preferredCalendarUrl ||
+            loadedUser.contactInfo?.calendly ||
+            ""
+        );
       }
     } catch (err) {
       console.error(err);
@@ -223,9 +235,15 @@ const Profile = () => {
               )}
 
               {profileData.timezone && (
-                <div className="flex items-center gap-1 text-slate-500">
-                  <Clock className="w-3.5 h-3.5 text-slate-400" />
-                  <span>{profileData.timezone}</span>
+                <div className="flex items-center gap-1.5 text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">
+                  <Clock className="w-3.5 h-3.5 text-indigo-500" />
+                  <span className="font-semibold">{normalizeTimezone(profileData.timezone)}</span>
+                  {profileData.availability?.startHour !== undefined && (
+                    <span className="text-slate-400">
+                      • {formatHourLabel(profileData.availability.startHour)}–
+                      {formatHourLabel(profileData.availability.endHour ?? 18)}
+                    </span>
+                  )}
                 </div>
               )}
             </div>
@@ -264,14 +282,23 @@ const Profile = () => {
                   <Linkedin className="w-3.5 h-3.5" /> LinkedIn
                 </a>
               )}
-              {profileData.contactInfo?.calendly && (
+              {(profileData.availability?.preferredCalendarUrl || profileData.contactInfo?.calendly) && (
                 <a
-                  href={`https://${profileData.contactInfo.calendly.replace(/^https?:\/\//, "")}`}
+                  href={formatExternalBookingUrl(
+                    profileData.availability?.preferredCalendarUrl ||
+                      profileData.contactInfo.calendly,
+                    currentUser
+                  )}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold hover:bg-indigo-100 transition"
                 >
-                  <Calendar className="w-3.5 h-3.5" /> Schedule
+                  <Calendar className="w-3.5 h-3.5" />
+                  Book via{" "}
+                  {getCalendarProviderName(
+                    profileData.availability?.preferredCalendarUrl ||
+                      profileData.contactInfo.calendly
+                  )}
                 </a>
               )}
             </div>
@@ -355,13 +382,17 @@ const Profile = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Timezone</label>
-                <input
-                  type="text"
-                  placeholder="e.g. EST (UTC-5)"
+                <select
                   value={timezone}
                   onChange={(e) => setTimezone(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs"
-                />
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+                >
+                  {getTimezoneOptions(timezone).map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
 
@@ -397,10 +428,12 @@ const Profile = () => {
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Calendly Link</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Cal.com / Calendly Link
+                </label>
                 <input
                   type="text"
-                  placeholder="calendly.com/user"
+                  placeholder="https://cal.com/user"
                   value={calendly}
                   onChange={(e) => setCalendly(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"

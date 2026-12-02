@@ -11,6 +11,12 @@ import {
 } from "../services/api";
 import SessionNotesModal from "../components/SessionNotesModal";
 import ReviewModal from "../components/ReviewModal";
+import ScheduleSessionModal from "../components/ScheduleSessionModal";
+import {
+  formatSessionInTimezone,
+  normalizeTimezone,
+  detectBrowserTimezone,
+} from "../utils/timezone";
 import {
   ArrowLeftRight,
   Inbox,
@@ -28,6 +34,7 @@ import {
   MessageSquare,
   Award,
   ShieldCheck,
+  Calendar,
 } from "lucide-react";
 
 const Dashboard = () => {
@@ -45,6 +52,7 @@ const Dashboard = () => {
   const [selectedSwap, setSelectedSwap] = useState(null);
   const [notesModalOpen, setNotesModalOpen] = useState(false);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
 
   const fetchAllRequests = useCallback(async () => {
     try {
@@ -134,7 +142,14 @@ const Dashboard = () => {
               Manage your active swaps, review incoming proposals, and coordinate sessions.
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 flex-wrap">
+            <Link
+              to="/schedule"
+              className="px-4 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 shadow-sm transition flex items-center gap-1.5"
+            >
+              <Calendar className="w-3.5 h-3.5" />
+              <span>My Calendar</span>
+            </Link>
             <Link
               to="/skills"
               className="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 shadow-sm transition"
@@ -323,12 +338,35 @@ const Dashboard = () => {
                                   className="w-12 h-12 rounded-2xl object-cover border border-slate-200 flex-shrink-0"
                                 />
                                 <div>
-                                  <div className="flex items-center gap-2 mb-1">
+                                  <div className="flex items-center gap-2 mb-1 flex-wrap">
                                     <h4 className="text-sm font-bold text-slate-900">{partner?.name}</h4>
                                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
                                       Active Session
                                     </span>
+                                    {partner?.timezone && (
+                                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/70 text-slate-600">
+                                        {normalizeTimezone(partner.timezone)}
+                                      </span>
+                                    )}
                                   </div>
+
+                                  {swap.nextSessionAt && new Date(swap.nextSessionAt).getTime() > Date.now() && (
+                                    <Link
+                                      to="/schedule"
+                                      className="inline-flex items-center gap-1.5 text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-lg mb-2 hover:bg-indigo-100 transition"
+                                    >
+                                      <Calendar className="w-3 h-3 text-indigo-600" />
+                                      <span>
+                                        Next Session:{" "}
+                                        {
+                                          formatSessionInTimezone(
+                                            swap.nextSessionAt,
+                                            normalizeTimezone(user?.timezone || detectBrowserTimezone())
+                                          ).fullLabel
+                                        }
+                                      </span>
+                                    </Link>
+                                  )}
 
                                   <div className="flex flex-wrap items-center gap-2 text-xs mb-2">
                                     <span className="text-purple-700 font-semibold bg-purple-50 px-2 py-0.5 rounded-md border border-purple-100">
@@ -372,6 +410,17 @@ const Dashboard = () => {
                                   <MessageSquare className="w-3.5 h-3.5 text-indigo-600" />
                                   <span>Chat with {partner?.name?.split(" ")[0]}</span>
                                 </Link>
+
+                                <button
+                                  onClick={() => {
+                                    setSelectedSwap(swap);
+                                    setScheduleModalOpen(true);
+                                  }}
+                                  className="px-3.5 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-white border border-indigo-200 hover:bg-indigo-50 transition flex items-center gap-1.5"
+                                >
+                                  <Calendar className="w-3.5 h-3.5 text-indigo-600" />
+                                  <span>Schedule</span>
+                                </button>
 
                                 <button
                                   onClick={() => {
@@ -831,6 +880,17 @@ const Dashboard = () => {
           showToast("Thank you! Review published successfully.");
           fetchAllRequests();
           refreshUser();
+        }}
+      />
+
+      {/* Mutual Slot Scheduler Modal */}
+      <ScheduleSessionModal
+        isOpen={scheduleModalOpen}
+        onClose={() => setScheduleModalOpen(false)}
+        swapRequest={selectedSwap}
+        onSuccess={() => {
+          showToast("Session time proposed! Partner notified and added to your Schedule Hub.");
+          fetchAllRequests();
         }}
       />
     </div>

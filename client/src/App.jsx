@@ -16,6 +16,7 @@ import Register from "./pages/Register";
 import Admin from "./pages/Admin";
 import Messages from "./pages/Messages";
 import CertificateView from "./pages/CertificateView";
+import Schedule from "./pages/Schedule";
 
 function App() {
   return (
@@ -65,6 +66,14 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <Messages />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/schedule"
+                element={
+                  <ProtectedRoute>
+                    <Schedule />
                   </ProtectedRoute>
                 }
               />

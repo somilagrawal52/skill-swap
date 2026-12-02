@@ -77,7 +77,7 @@ exports.sendRequest = async (req, res) => {
 exports.getUserRequests = async (req, res) => {
   try {
     const requests = await SwapRequest.find({ toUser: req.user.id })
-      .populate("fromUser", "name email avatar headline location ratingAverage ratingCount")
+      .populate("fromUser", "name email avatar headline location timezone availability contactInfo ratingAverage ratingCount")
       .sort({ createdAt: -1 });
     res.json(requests);
   } catch (err) {
@@ -89,7 +89,7 @@ exports.getUserRequests = async (req, res) => {
 exports.getSentRequests = async (req, res) => {
   try {
     const requests = await SwapRequest.find({ fromUser: req.user.id })
-      .populate("toUser", "name email avatar headline location ratingAverage ratingCount")
+      .populate("toUser", "name email avatar headline location timezone availability contactInfo ratingAverage ratingCount")
       .sort({ createdAt: -1 });
     res.json(requests);
   } catch (err) {

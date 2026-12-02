@@ -334,6 +334,14 @@ const Messages = () => {
 
                   <div className="flex items-center gap-2">
                     <Link
+                      to={swapId ? `/schedule?swap=${swapId}` : "/schedule"}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition"
+                      title="Schedule or view synced sessions"
+                    >
+                      <Calendar className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">Schedule</span>
+                    </Link>
+                    <Link
                       to={`/profile/${selectedUser._id}`}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition"
                       title="View public profile"

@@ -3,6 +3,7 @@ const Skill = require("../Models/skill");
 const Review = require("../Models/review");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const { normalizeTimezone } = require("../utils/timezone");
 
 // Generate JWT Helper
 const generateToken = (userId) => {
@@ -97,6 +98,7 @@ exports.updateProfile = async (req, res) => {
       avatar,
       location,
       timezone,
+      availability,
       contactInfo,
       skillsNeeded,
       skillsOffered,
@@ -112,9 +114,17 @@ exports.updateProfile = async (req, res) => {
     if (bio !== undefined) user.bio = bio.trim();
     if (avatar) user.avatar = avatar;
     if (location !== undefined) user.location = location.trim();
-    if (timezone !== undefined) user.timezone = timezone.trim();
+    if (timezone !== undefined) user.timezone = normalizeTimezone(timezone);
+    if (availability && typeof availability === "object") {
+      const currentAvail = user.availability?.toObject?.() || user.availability || {};
+      user.availability = { ...currentAvail, ...availability };
+    }
     if (contactInfo) {
-      user.contactInfo = { ...user.contactInfo, ...contactInfo };
+      user.contactInfo = { ...(user.contactInfo?.toObject?.() || user.contactInfo || {}), ...contactInfo };
+      if (contactInfo.calendly !== undefined && (!availability || availability.preferredCalendarUrl === undefined)) {
+        const currentAvail = user.availability?.toObject?.() || user.availability || {};
+        user.availability = { ...currentAvail, preferredCalendarUrl: String(contactInfo.calendly).trim() };
+      }
     }
     if (Array.isArray(skillsNeeded)) {
       user.skillsNeeded = skillsNeeded.map((s) => s.trim()).filter(Boolean);

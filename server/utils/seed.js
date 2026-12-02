@@ -5,6 +5,7 @@ const User = require("../Models/user");
 const Skill = require("../Models/skill");
 const Review = require("../Models/review");
 const SwapRequest = require("../Models/swaprequest");
+const ScheduledSession = require("../Models/session");
 const { issueCertificatesForSwap } = require("../controllers/certificateController");
 
 const sampleUsers = [
@@ -16,11 +17,19 @@ const sampleUsers = [
     bio: "Passionate about Figma, design tokens, micro-interactions, and accessible typography. Looking to learn backend development and Python.",
     avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&auto=format&fit=crop&q=80",
     location: "Stockholm, Sweden",
-    timezone: "CET (UTC+1)",
+    timezone: "Europe/Stockholm",
+    availability: {
+      daysOfWeek: [1, 2, 3, 4, 5],
+      startHour: 10,
+      endHour: 19,
+      slotDurationMinutes: 60,
+      preferredCalendarUrl: "https://cal.com/elena-rostova",
+    },
     contactInfo: {
       email: "elena@skillswap.io",
       discord: "elena_design#4412",
       linkedin: "linkedin.com/in/elena-rostova",
+      calendly: "https://cal.com/elena-rostova",
     },
     skillsOffered: ["UI/UX Design in Figma", "Design Systems Architecture"],
     skillsNeeded: ["Python Basics", "Node.js & Express"],
@@ -36,11 +45,19 @@ const sampleUsers = [
     bio: "10 years building high-scale web apps and microservices. Wanting to learn conversational Spanish and photography editing in Lightroom.",
     avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80",
     location: "Austin, Texas",
-    timezone: "CST (UTC-6)",
+    timezone: "America/Chicago",
+    availability: {
+      daysOfWeek: [1, 2, 3, 4, 5, 6],
+      startHour: 8,
+      endHour: 17,
+      slotDurationMinutes: 60,
+      preferredCalendarUrl: "https://cal.com/marcus-vance",
+    },
     contactInfo: {
       email: "marcus@skillswap.io",
       github: "github.com/marcusvance",
       discord: "marcus_dev#8891",
+      calendly: "https://cal.com/marcus-vance",
     },
     skillsOffered: ["Node.js & Express", "React & Modern Web Apps", "Docker & DevOps"],
     skillsNeeded: ["Conversational Spanish", "UI/UX Design in Figma"],
@@ -56,10 +73,17 @@ const sampleUsers = [
     bio: "Certified bilingual tutor with 5+ years teaching conversational Spanish, idioms, and business Latin American Spanish. Eager to master Digital Marketing and SEO.",
     avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80",
     location: "Barcelona, Spain",
-    timezone: "CET (UTC+1)",
+    timezone: "Europe/Madrid",
+    availability: {
+      daysOfWeek: [1, 2, 3, 4, 5],
+      startHour: 9,
+      endHour: 18,
+      slotDurationMinutes: 60,
+      preferredCalendarUrl: "https://calendly.com/sofia-spanish",
+    },
     contactInfo: {
       email: "sofia@skillswap.io",
-      calendly: "calendly.com/sofia-spanish",
+      calendly: "https://calendly.com/sofia-spanish",
     },
     skillsOffered: ["Conversational Spanish", "Latin American Spanish"],
     skillsNeeded: ["Digital Marketing & SEO", "React & Modern Web Apps"],
@@ -75,7 +99,13 @@ const sampleUsers = [
     bio: "Helped 30+ startups grow organic traffic from zero to 100k visitors/mo. In exchange, I want to learn fingerstyle acoustic guitar and cooking authentic pasta.",
     avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&auto=format&fit=crop&q=80",
     location: "Toronto, Canada",
-    timezone: "EST (UTC-5)",
+    timezone: "America/Toronto",
+    availability: {
+      daysOfWeek: [1, 2, 3, 4, 5],
+      startHour: 9,
+      endHour: 18,
+      slotDurationMinutes: 60,
+    },
     contactInfo: {
       email: "david@skillswap.io",
       linkedin: "linkedin.com/in/davidchengrowth",
@@ -94,7 +124,13 @@ const sampleUsers = [
     bio: "Touring musician and guitar teacher for over 7 years. Specializing in fingerstyle, chords, rhythm, and song composition. Seeking help with Machine Learning and Python.",
     avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=200&auto=format&fit=crop&q=80",
     location: "London, UK",
-    timezone: "GMT (UTC+0)",
+    timezone: "Europe/London",
+    availability: {
+      daysOfWeek: [1, 3, 5, 6],
+      startHour: 10,
+      endHour: 19,
+      slotDurationMinutes: 45,
+    },
     contactInfo: {
       email: "chloe@skillswap.io",
       discord: "chloeguitar#1209",
@@ -113,7 +149,13 @@ const sampleUsers = [
     bio: "Working with PyTorch, pandas, and data pipelines. Happy to teach Python for data analysis, scraping, and introductory ML. Want to learn UI/UX design.",
     avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&auto=format&fit=crop&q=80",
     location: "Bengaluru, India",
-    timezone: "IST (UTC+5:30)",
+    timezone: "Asia/Kolkata",
+    availability: {
+      daysOfWeek: [1, 2, 3, 4, 5, 6],
+      startHour: 10,
+      endHour: 21,
+      slotDurationMinutes: 60,
+    },
     contactInfo: {
       email: "aarav@skillswap.io",
       github: "github.com/aaravpatel",
@@ -376,6 +418,57 @@ async function seed() {
       }
       const somilIssued = await issueCertificatesForSwap(somilSwap._id);
       console.log(`Issued ${somilIssued.length} certificates for Somil & Marcus swap`);
+    }
+
+    // Seed an active barter swap + upcoming scheduled session between Elena & Marcus
+    if (elenaUser && marcusUser) {
+      let activeSwap = await SwapRequest.findOne({
+        fromUser: elenaUser._id,
+        toUser: marcusUser._id,
+        status: "accepted",
+      });
+      const upcomingStart = new Date(Date.now() + 26 * 60 * 60 * 1000);
+      upcomingStart.setUTCMinutes(0, 0, 0);
+      const upcomingEnd = new Date(upcomingStart.getTime() + 60 * 60 * 1000);
+
+      if (!activeSwap) {
+        activeSwap = await SwapRequest.create({
+          fromUser: elenaUser._id,
+          toUser: marcusUser._id,
+          offeredSkill: "UI/UX Design in Figma",
+          requestedSkill: "Docker & DevOps",
+          exchangeType: "direct_barter",
+          status: "accepted",
+          message: "Excited to swap Figma component libraries for Docker container orchestration!",
+          meetingLink: "https://meet.jit.si/SkillSwap-Elena-Marcus-Demo",
+          nextSessionAt: upcomingStart,
+        });
+        console.log("Created active swap between Elena and Marcus for scheduling demo");
+      }
+
+      const existingSession = await ScheduledSession.findOne({
+        swapId: activeSwap._id,
+        status: { $in: ["proposed", "confirmed"] },
+      });
+      if (!existingSession) {
+        await ScheduledSession.create({
+          swapId: activeSwap._id,
+          proposer: elenaUser._id,
+          partner: marcusUser._id,
+          title: "UI/UX Design in Figma ↔ Docker & DevOps",
+          skillTopic: "Figma Design Tokens & Dockerfile Multi-Stage Builds",
+          startTime: upcomingStart,
+          endTime: upcomingEnd,
+          durationMinutes: 60,
+          proposerTimezone: "Europe/Stockholm",
+          meetingLink: "https://meet.jit.si/SkillSwap-Elena-Marcus-Demo",
+          notes: "30 mins Figma variables walkthrough, 30 mins Docker Compose local stack setup.",
+          status: "confirmed",
+          confirmedBy: marcusUser._id,
+          confirmedAt: new Date(),
+        });
+        console.log("Seeded upcoming confirmed scheduled session between Elena and Marcus");
+      }
     }
 
     console.log("Seeding completed successfully!");

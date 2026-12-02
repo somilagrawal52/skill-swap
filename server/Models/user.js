@@ -9,7 +9,17 @@ const UserSchema = new mongoose.Schema(
     bio: { type: String, default: "" },
     avatar: { type: String, default: "" },
     location: { type: String, default: "" },
-    timezone: { type: String, default: "" },
+    timezone: { type: String, default: "UTC" },
+    availability: {
+      daysOfWeek: {
+        type: [Number],
+        default: [1, 2, 3, 4, 5], // 0=Sun .. 6=Sat
+      },
+      startHour: { type: Number, default: 9, min: 0, max: 23 },
+      endHour: { type: Number, default: 18, min: 1, max: 24 },
+      slotDurationMinutes: { type: Number, default: 60, min: 15, max: 180 },
+      preferredCalendarUrl: { type: String, default: "", trim: true }, // Cal.com or Calendly URL
+    },
     contactInfo: {
       email: { type: String, default: "" },
       discord: { type: String, default: "" },

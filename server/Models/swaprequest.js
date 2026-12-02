@@ -14,6 +14,7 @@ const SwapRequestSchema = new mongoose.Schema(
     message: { type: String, default: "", trim: true },
     sessionNotes: { type: String, default: "", trim: true },
     meetingLink: { type: String, default: "", trim: true },
+    nextSessionAt: { type: Date },
     status: {
       type: String,
       enum: ["pending", "accepted", "declined", "cancelled", "completed"],

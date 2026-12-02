@@ -99,3 +99,22 @@ export const getCertificateById = (certificateId) => API.get(`/certificates/${ce
 export const getUserCertificates = (userId) => API.get(`/certificates/user/${userId}`);
 export const getMyCertificates = () => API.get("/certificates/mine");
 export const getCertificatesBySwap = (swapId) => API.get(`/certificates/swap/${swapId}`);
+
+// ================= SCHEDULING & TIMEZONE SYNC =================
+export const getMyAvailability = () => API.get("/sessions/availability/me");
+export const updateMyAvailability = (data) => API.put("/sessions/availability/me", data);
+export const getMutualAvailability = (swapId, params = {}) =>
+  API.get(`/sessions/availability/${swapId}`, { params });
+export const getSessionSummaryCounts = () => API.get("/sessions/summary/counts");
+export const syncSessionReminders = () => API.post("/sessions/reminders/sync");
+export const getMySessions = (params = {}) => API.get("/sessions", { params });
+export const proposeSession = (sessionData) => API.post("/sessions", sessionData);
+export const confirmSession = (sessionId, data = {}) =>
+  API.put(`/sessions/${sessionId}/confirm`, data);
+export const rescheduleSession = (sessionId, data) =>
+  API.put(`/sessions/${sessionId}/reschedule`, data);
+export const cancelSession = (sessionId, cancelReason = "") =>
+  API.put(`/sessions/${sessionId}/cancel`, { cancelReason });
+export const completeSession = (sessionId) => API.put(`/sessions/${sessionId}/complete`);
+export const downloadSessionIcs = (sessionId) =>
+  API.get(`/sessions/${sessionId}/ics`, { responseType: "blob" });
