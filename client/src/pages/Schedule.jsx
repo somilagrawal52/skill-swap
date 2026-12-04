@@ -575,6 +575,16 @@ const Schedule = () => {
                                 <div className="flex flex-col items-stretch sm:items-end gap-2.5">
                                   {/* Primary Actions */}
                                   <div className="flex flex-wrap items-center gap-2 justify-end">
+                                    {(session.swapId?._id || session.swapId) && (
+                                      <Link
+                                        to={`/classroom/${session.swapId?._id || session.swapId}`}
+                                        className="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition flex items-center gap-1.5"
+                                      >
+                                        <Video className="w-3.5 h-3.5" />
+                                        <span>Enter Classroom</span>
+                                      </Link>
+                                    )}
+
                                     {needsMyConfirmation && (
                                       <button
                                         onClick={() => handleConfirm(session._id)}

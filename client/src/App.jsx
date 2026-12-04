@@ -17,6 +17,7 @@ import Admin from "./pages/Admin";
 import Messages from "./pages/Messages";
 import CertificateView from "./pages/CertificateView";
 import Schedule from "./pages/Schedule";
+import Classroom from "./pages/Classroom";
 
 function App() {
   return (
@@ -74,6 +75,14 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <Schedule />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/classroom/:swapId"
+                element={
+                  <ProtectedRoute>
+                    <Classroom />
                   </ProtectedRoute>
                 }
               />

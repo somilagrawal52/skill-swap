@@ -166,8 +166,13 @@ const ScheduleSessionModal = ({
       : "";
 
   const handleGenerateJitsi = () => {
-    const slug = (activeSwap?._id || Date.now().toString()).slice(-6);
-    setMeetingLink(`https://meet.jit.si/SkillSwap-Session-${slug}-${Math.floor(100 + Math.random() * 900)}`);
+    const id = activeSwap?._id || existingSession?.swapId?._id || existingSession?.swapId;
+    if (id) {
+      setMeetingLink(`${window.location.origin}/classroom/${id}`);
+    } else {
+      const slug = Date.now().toString().slice(-6);
+      setMeetingLink(`https://meet.jit.si/SkillSwap-Session-${slug}`);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -531,7 +536,7 @@ const ScheduleSessionModal = ({
                   className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:text-indigo-800"
                 >
                   <Wand2 className="w-3 h-3" />
-                  <span>Generate Free Meet Link</span>
+                  <span>Use SkillSwap Live Classroom</span>
                 </button>
               </div>
               <input

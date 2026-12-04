@@ -118,3 +118,29 @@ export const cancelSession = (sessionId, cancelReason = "") =>
 export const completeSession = (sessionId) => API.put(`/sessions/${sessionId}/complete`);
 export const downloadSessionIcs = (sessionId) =>
   API.get(`/sessions/${sessionId}/ics`, { responseType: "blob" });
+
+// ================= VIDEO CLASSROOM & WHITEBOARD =================
+export const getClassroomRoom = (swapId) => API.get(`/classroom/${swapId}`);
+export const addWhiteboardStroke = (swapId, stroke) =>
+  API.post(`/classroom/${swapId}/whiteboard/stroke`, stroke);
+export const clearClassroomWhiteboard = (swapId) =>
+  API.delete(`/classroom/${swapId}/whiteboard`);
+export const updateClassroomScratchpad = (swapId, { content, language }) =>
+  API.put(`/classroom/${swapId}/scratchpad`, { content, language });
+export const notifyClassroomPartner = (swapId) =>
+  API.post(`/classroom/${swapId}/notify`);
+
+export const getClassroomWsUrl = (swapId, token) => {
+  let wsOrigin = "";
+  if (import.meta.env.VITE_WS_URL) {
+    wsOrigin = import.meta.env.VITE_WS_URL.replace(/\/+$/, "");
+  } else if (import.meta.env.VITE_API_URL) {
+    wsOrigin = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, "").replace(/^http/, "ws");
+  } else if (import.meta.env.PROD) {
+    const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+    wsOrigin = `${proto}//${window.location.host}`;
+  } else {
+    wsOrigin = "ws://localhost:5000";
+  }
+  return `${wsOrigin}/ws/classroom?swapId=${encodeURIComponent(swapId)}&token=${encodeURIComponent(token)}`;
+};

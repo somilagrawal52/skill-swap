@@ -379,8 +379,15 @@ const Dashboard = () => {
                                   </div>
 
                                   {swap.meetingLink ? (
-                                    <div className="flex items-center gap-2 text-xs text-emerald-700">
-                                      <Video className="w-3.5 h-3.5" />
+                                    <div className="flex flex-wrap items-center gap-3 text-xs text-emerald-700">
+                                      <Link
+                                        to={`/classroom/${swap._id}`}
+                                        className="font-bold text-indigo-700 hover:underline flex items-center gap-1"
+                                      >
+                                        <Video className="w-3.5 h-3.5" />
+                                        <span>Open SkillSwap Video Classroom</span>
+                                      </Link>
+                                      <span className="text-slate-300">•</span>
                                       <a
                                         href={
                                           swap.meetingLink.startsWith("http")
@@ -389,20 +396,28 @@ const Dashboard = () => {
                                         }
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="font-bold underline flex items-center gap-1"
+                                        className="font-semibold underline flex items-center gap-1"
                                       >
-                                        Join Meeting / Video Room <ExternalLink className="w-3 h-3" />
+                                        External Link <ExternalLink className="w-3 h-3" />
                                       </a>
                                     </div>
                                   ) : (
-                                    <p className="text-[11px] text-slate-400 italic">
-                                      No meeting link added yet. Click "Session Details" to share one.
+                                    <p className="text-[11px] text-slate-500">
+                                      Built-in <strong>WebRTC Video & Whiteboard Classroom</strong> ready — click "Video Classroom" to launch.
                                     </p>
                                   )}
                                 </div>
                               </div>
 
                               <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-end">
+                                <Link
+                                  to={`/classroom/${swap._id}`}
+                                  className="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition flex items-center gap-1.5"
+                                >
+                                  <Video className="w-3.5 h-3.5" />
+                                  <span>Video Classroom</span>
+                                </Link>
+
                                 <Link
                                   to={`/messages?user=${partner?._id}&swap=${swap._id}`}
                                   className="px-3.5 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 transition flex items-center gap-1.5"

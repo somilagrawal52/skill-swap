@@ -7,6 +7,7 @@ const connectDB = require("./Config/db");
 const validateEnv = require("./middlewares/validateEnv");
 const errorHandler = require("./middlewares/errorHandler");
 const { startReminderScheduler, stopReminderScheduler } = require("./services/reminderService");
+const { attachClassroomWebSocket } = require("./services/classroomSocket");
 
 // Validate critical configs
 validateEnv();
@@ -79,6 +80,7 @@ const adminRoutes = require("./routes/admin");
 const messageRoutes = require("./routes/messages");
 const certificateRoutes = require("./routes/certificates");
 const sessionRoutes = require("./routes/sessions");
+const classroomRoutes = require("./routes/classroom");
 
 // Register Endpoints
 app.use("/api/auth", authRoutes);
@@ -91,6 +93,7 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/messages", messageRoutes);
 app.use("/api/certificates", certificateRoutes);
 app.use("/api/sessions", sessionRoutes);
+app.use("/api/classroom", classroomRoutes);
 
 // Production Health & Diagnostic Check
 app.get("/api/health", (req, res) => {
@@ -129,11 +132,13 @@ const server = app.listen(PORT, () => {
   console.log(`🚀 SkillSwap Server running in ${process.env.NODE_ENV || "development"} mode on port ${PORT}`);
   startReminderScheduler();
 });
+const classroomWs = attachClassroomWebSocket(server);
 
 // Graceful Shutdown for Zero-Downtime deployments (Docker / Kubernetes / PM2)
 const handleGracefulShutdown = (signal) => {
   console.log(`\n${signal} received. Closing HTTP server and database connections cleanly...`);
   stopReminderScheduler();
+  classroomWs.close();
   server.close(async () => {
     try {
       await mongoose.connection.close(false);

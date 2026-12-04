@@ -6,6 +6,7 @@ const Skill = require("../Models/skill");
 const Review = require("../Models/review");
 const SwapRequest = require("../Models/swaprequest");
 const ScheduledSession = require("../Models/session");
+const ClassroomRoom = require("../Models/classroom");
 const { issueCertificatesForSwap } = require("../controllers/certificateController");
 
 const sampleUsers = [
@@ -468,6 +469,65 @@ async function seed() {
           confirmedAt: new Date(),
         });
         console.log("Seeded upcoming confirmed scheduled session between Elena and Marcus");
+      }
+
+      const existingClassroom = await ClassroomRoom.findOne({ swapId: activeSwap._id });
+      if (!existingClassroom) {
+        await ClassroomRoom.create({
+          swapId: activeSwap._id,
+          roomCode: "ROOM-DEMO01",
+          scratchpad: {
+            content:
+              "# Figma Design Systems ↔ Docker Multi-Stage Builds\n\n## Part 1: Design Tokens\n- Primitive tokens vs semantic tokens\n- Typography scale & responsive spacing\n\n## Part 2: Dockerfile Optimization\n```dockerfile\nFROM node:22-alpine AS builder\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci --omit=dev\n```",
+            language: "markdown",
+            updatedBy: marcusUser._id,
+          },
+          strokes: [
+            {
+              id: "seed-rect-1",
+              tool: "rect",
+              color: "#4f46e5",
+              width: 3,
+              points: [{ x: 140, y: 120 }, { x: 420, y: 260 }],
+              authorId: elenaUser._id,
+            },
+            {
+              id: "seed-text-1",
+              tool: "text",
+              color: "#1e1b4b",
+              width: 4,
+              points: [{ x: 175, y: 195 }],
+              text: "Figma Design Tokens",
+              authorId: elenaUser._id,
+            },
+            {
+              id: "seed-arrow-1",
+              tool: "arrow",
+              color: "#059669",
+              width: 4,
+              points: [{ x: 435, y: 190 }, { x: 640, y: 190 }],
+              authorId: marcusUser._id,
+            },
+            {
+              id: "seed-rect-2",
+              tool: "rect",
+              color: "#059669",
+              width: 3,
+              points: [{ x: 655, y: 120 }, { x: 960, y: 260 }],
+              authorId: marcusUser._id,
+            },
+            {
+              id: "seed-text-2",
+              tool: "text",
+              color: "#064e3b",
+              width: 4,
+              points: [{ x: 695, y: 195 }],
+              text: "Docker Build Container",
+              authorId: marcusUser._id,
+            },
+          ],
+        });
+        console.log("Seeded starter Collaborative Whiteboard classroom for Elena & Marcus");
       }
     }
 

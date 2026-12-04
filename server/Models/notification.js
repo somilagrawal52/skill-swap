@@ -30,6 +30,7 @@ const NotificationSchema = new mongoose.Schema(
         "session_rescheduled",
         "session_cancelled",
         "session_reminder",
+        "classroom_invite",
       ],
       required: true,
     },

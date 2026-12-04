@@ -21,6 +21,7 @@ import {
   ExternalLink,
   Shield,
   Clock,
+  Video,
 } from "lucide-react";
 
 const Messages = () => {
@@ -354,18 +355,27 @@ const Messages = () => {
 
                 {/* Optional Swap Context Notice Banner */}
                 {swapId && (
-                  <div className="px-4 py-2 bg-indigo-50 border-b border-indigo-100 flex items-center justify-between text-xs text-indigo-700 font-medium">
+                  <div className="px-4 py-2 bg-indigo-50 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-2 text-xs text-indigo-700 font-medium">
                     <div className="flex items-center gap-2">
                       <ArrowRightLeft className="w-3.5 h-3.5 text-indigo-600" />
                       <span>Coordinating Barter Session for Swap #{swapId.slice(-6)}</span>
                     </div>
-                    <Link
-                      to="/dashboard"
-                      className="text-indigo-800 font-bold hover:underline inline-flex items-center gap-1"
-                    >
-                      <span>View in Dashboard</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </Link>
+                    <div className="flex items-center gap-3">
+                      <Link
+                        to={`/classroom/${swapId}`}
+                        className="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition inline-flex items-center gap-1"
+                      >
+                        <Video className="w-3 h-3" />
+                        <span>Video Classroom</span>
+                      </Link>
+                      <Link
+                        to="/dashboard"
+                        className="text-indigo-800 font-bold hover:underline inline-flex items-center gap-1"
+                      >
+                        <span>View in Dashboard</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </Link>
+                    </div>
                   </div>
                 )}
 
