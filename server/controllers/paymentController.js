@@ -247,35 +247,44 @@ exports.createCheckoutSession = async (req, res) => {
       notes: pkg.description,
     });
 
-    // 1. Live Stripe Checkout Session
+    // 1. Live Stripe Checkout Session (dynamic payment methods managed via Stripe Dashboard)
     if (resolvedProvider === "stripe") {
-      const session = await stripe.checkout.sessions.create({
-        mode: "payment",
-        payment_method_types: ["card"],
-        customer_email: user.email,
-        line_items: [
-          {
-            price_data: {
-              currency: pkg.currency.toLowerCase(),
-              product_data: {
-                name: `SkillSwap ${pkg.name} — ${pkg.credits} Skill Credits`,
-                description: pkg.description,
+      let session;
+      try {
+        session = await stripe.checkout.sessions.create({
+          mode: "payment",
+          customer_email: user.email,
+          line_items: [
+            {
+              price_data: {
+                currency: pkg.currency.toLowerCase(),
+                product_data: {
+                  name: `SkillSwap ${pkg.name} — ${pkg.credits} Skill Credits`,
+                  description: pkg.description,
+                },
+                unit_amount: pkg.priceCents,
               },
-              unit_amount: pkg.priceCents,
+              quantity: 1,
             },
-            quantity: 1,
+          ],
+          metadata: {
+            orderId: String(tx._id),
+            userId: String(user._id),
+            packageId: pkg.id,
+            credits: String(pkg.credits),
+            grantsPro: pkg.grantsPro ? "true" : "false",
           },
-        ],
-        metadata: {
-          orderId: String(tx._id),
-          userId: String(user._id),
-          packageId: pkg.id,
-          credits: String(pkg.credits),
-          grantsPro: pkg.grantsPro ? "true" : "false",
-        },
-        success_url: `${origin}/credits?checkout=success&transactionId=${tx._id}&session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${origin}/credits?checkout=cancelled&transactionId=${tx._id}`,
-      });
+          success_url: `${origin}/credits?checkout=success&transactionId=${tx._id}&session_id={CHECKOUT_SESSION_ID}`,
+          cancel_url: `${origin}/credits?checkout=cancelled&transactionId=${tx._id}`,
+        });
+      } catch (stripeErr) {
+        tx.status = "failed";
+        tx.notes = stripeErr.message || "Stripe checkout session initialization failed";
+        await tx.save();
+        return res.status(stripeErr.statusCode || 502).json({
+          msg: stripeErr.message || "Failed to initialize Stripe checkout session",
+        });
+      }
 
       tx.externalSessionId = session.id;
       await tx.save();
