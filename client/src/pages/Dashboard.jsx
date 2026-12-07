@@ -35,6 +35,7 @@ import {
   Award,
   ShieldCheck,
   Calendar,
+  Wallet,
 } from "lucide-react";
 
 const Dashboard = () => {
@@ -143,6 +144,13 @@ const Dashboard = () => {
             </p>
           </div>
           <div className="flex items-center gap-3 flex-wrap">
+            <Link
+              to="/credits"
+              className="px-4 py-2 rounded-xl text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 hover:bg-amber-100 shadow-sm transition flex items-center gap-1.5"
+            >
+              <Wallet className="w-3.5 h-3.5" />
+              <span>Wallet ({user?.credits ?? 3})</span>
+            </Link>
             <Link
               to="/schedule"
               className="px-4 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 shadow-sm transition flex items-center gap-1.5"

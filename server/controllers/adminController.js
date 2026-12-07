@@ -3,7 +3,9 @@ const Skill = require("../Models/skill");
 const SwapRequest = require("../Models/swaprequest");
 const Review = require("../Models/review");
 const Notification = require("../Models/notification");
+const CreditTransaction = require("../Models/transaction");
 const { issueCertificatesForSwap } = require("./certificateController");
+const { recordLedgerEntry } = require("./paymentController");
 
 const escapeRegex = (str) => (str ? str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") : "");
 
@@ -56,6 +58,30 @@ exports.getPlatformMetrics = async (req, res) => {
     ]);
     const averageRating = ratingAgg[0]?.avgRating ? Number(ratingAgg[0].avgRating.toFixed(2)) : 5.0;
 
+    // Aggregate revenue & paid credit top-ups
+    const [revenueAgg, proMembersCount, recentTransactions] = await Promise.all([
+      CreditTransaction.aggregate([
+        { $match: { transactionType: "purchase", status: "paid" } },
+        {
+          $group: {
+            _id: null,
+            totalRevenueCents: { $sum: "$amountCents" },
+            creditsPurchasedTotal: { $sum: "$creditsDelta" },
+            paidOrdersCount: { $sum: 1 },
+          },
+        },
+      ]),
+      User.countDocuments({ isProMember: true }),
+      CreditTransaction.find({ transactionType: "purchase", status: "paid" })
+        .populate("userId", "name email avatar")
+        .sort({ paidAt: -1 })
+        .limit(6),
+    ]);
+
+    const totalRevenueUsd = Number(((revenueAgg[0]?.totalRevenueCents || 0) / 100).toFixed(2));
+    const creditsPurchasedTotal = revenueAgg[0]?.creditsPurchasedTotal || 0;
+    const paidOrdersCount = revenueAgg[0]?.paidOrdersCount || 0;
+
     // Recent swap activity
     const recentSwaps = await SwapRequest.find()
       .populate("fromUser", "name email avatar")
@@ -82,12 +108,17 @@ exports.getPlatformMetrics = async (req, res) => {
         circulatingCredits,
         averageRating,
         completionRatePct: totalSwaps > 0 ? Math.round((completedSwaps / totalSwaps) * 100) : 0,
+        totalRevenueUsd,
+        creditsPurchasedTotal,
+        paidOrdersCount,
+        proMembersCount,
       },
       categoryDistribution: categoryDistribution.map((c) => ({
         category: c._id || "Uncategorized",
         count: c.count,
       })),
       recentSwaps,
+      recentTransactions,
     });
   } catch (err) {
     res.status(500).json({ msg: err.message });
@@ -172,7 +203,15 @@ exports.adjustUserCredits = async (req, res) => {
       type: "credit_update",
       title: "Credit Balance Adjusted by Admin",
       message: `${numAmount >= 0 ? "+" : ""}${numAmount} Credits: ${reason?.trim() || "Administrative adjustment"}. New balance: ${user.credits} Credits.`,
-      link: "/dashboard",
+      link: "/credits",
+    });
+
+    await recordLedgerEntry({
+      userId: user._id,
+      transactionType: "admin_adjustment",
+      packageName: "Admin Credit Adjustment",
+      creditsDelta: numAmount,
+      notes: reason?.trim() || "Administrative balance adjustment",
     });
 
     res.json({

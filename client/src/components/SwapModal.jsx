@@ -133,6 +133,19 @@ const SwapModal = ({ isOpen, onClose, targetUser, targetSkillTitle, onSuccess })
                     <option value="custom">+ Offer a custom skill...</option>
                   </select>
 
+                  {offeredSkill === "🪙 1 Skill Credit" && (user?.credits ?? 0) < 1 && (
+                    <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2 text-xs text-amber-900">
+                      <span>You have 0 Skill Credits left.</span>
+                      <Link
+                        to="/credits"
+                        onClick={onClose}
+                        className="font-black text-indigo-700 hover:underline whitespace-nowrap"
+                      >
+                        Top Up Credits →
+                      </Link>
+                    </div>
+                  )}
+
                   {offeredSkill === "custom" && (
                     <input
                       type="text"

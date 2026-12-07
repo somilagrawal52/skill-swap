@@ -144,3 +144,13 @@ export const getClassroomWsUrl = (swapId, token) => {
   }
   return `${wsOrigin}/ws/classroom?swapId=${encodeURIComponent(swapId)}&token=${encodeURIComponent(token)}`;
 };
+
+// ================= CREDITS WALLET & CHECKOUT =================
+export const getPaymentConfig = () => API.get("/payments/config");
+export const getWalletHistory = () => API.get("/payments/history");
+export const createPaymentCheckout = (packageId, provider = "auto") =>
+  API.post("/payments/checkout", { packageId, provider });
+export const verifyPaymentSession = (payload) =>
+  API.post("/payments/verify-session", payload);
+export const getPaymentReceipt = (transactionId) =>
+  API.get(`/payments/receipt/${transactionId}`);

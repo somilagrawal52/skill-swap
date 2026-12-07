@@ -45,6 +45,11 @@ const Footer = () => {
                   List Your Skills
                 </Link>
               </li>
+              <li>
+                <Link to="/credits" className="hover:text-white transition">
+                  Credit Wallet & Pro Pass
+                </Link>
+              </li>
             </ul>
           </div>
 

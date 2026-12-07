@@ -18,6 +18,7 @@ import Messages from "./pages/Messages";
 import CertificateView from "./pages/CertificateView";
 import Schedule from "./pages/Schedule";
 import Classroom from "./pages/Classroom";
+import Credits from "./pages/Credits";
 
 function App() {
   return (
@@ -83,6 +84,14 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <Classroom />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/credits"
+                element={
+                  <ProtectedRoute>
+                    <Credits />
                   </ProtectedRoute>
                 }
               />

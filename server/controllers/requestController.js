@@ -2,6 +2,7 @@ const SwapRequest = require("../Models/swaprequest");
 const User = require("../Models/user");
 const Notification = require("../Models/notification");
 const { issueCertificatesForSwap } = require("./certificateController");
+const { recordLedgerEntry } = require("./paymentController");
 
 // Send a swap request
 exports.sendRequest = async (req, res) => {
@@ -192,10 +193,42 @@ exports.completeSwap = async (req, res) => {
       // Learner spends 1 credit, Teacher earns 1 credit
       await User.findByIdAndUpdate(request.fromUser, { $inc: { completedSwapsCount: 1, credits: -1 } });
       await User.findByIdAndUpdate(request.toUser, { $inc: { completedSwapsCount: 1, credits: 1 } });
+      await Promise.all([
+        recordLedgerEntry({
+          userId: request.fromUser,
+          transactionType: "swap_spend",
+          packageName: `Credit Swap: ${request.requestedSkill}`,
+          creditsDelta: -1,
+          swapId: request._id,
+        }),
+        recordLedgerEntry({
+          userId: request.toUser,
+          transactionType: "swap_earn",
+          packageName: `Mentorship Earned: ${request.requestedSkill}`,
+          creditsDelta: 1,
+          swapId: request._id,
+        }),
+      ]);
     } else {
       // Direct bilateral barter: award +1 bonus credit to both for successful exchange
       await User.findByIdAndUpdate(request.fromUser, { $inc: { completedSwapsCount: 1, credits: 1 } });
       await User.findByIdAndUpdate(request.toUser, { $inc: { completedSwapsCount: 1, credits: 1 } });
+      await Promise.all([
+        recordLedgerEntry({
+          userId: request.fromUser,
+          transactionType: "swap_earn",
+          packageName: `Barter Bonus: ${request.offeredSkill} ↔ ${request.requestedSkill}`,
+          creditsDelta: 1,
+          swapId: request._id,
+        }),
+        recordLedgerEntry({
+          userId: request.toUser,
+          transactionType: "swap_earn",
+          packageName: `Barter Bonus: ${request.offeredSkill} ↔ ${request.requestedSkill}`,
+          creditsDelta: 1,
+          swapId: request._id,
+        }),
+      ]);
     }
 
     // Notify the other partner

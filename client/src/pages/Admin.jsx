@@ -35,6 +35,8 @@ import {
   Clock,
   Video,
   FileText,
+  CreditCard,
+  Crown,
 } from "lucide-react";
 
 const Admin = () => {
@@ -376,16 +378,23 @@ const Admin = () => {
                     <p className="text-[11px] text-slate-400 mt-1">{metrics.overview.completedSwaps} successful sessions</p>
                   </div>
 
-                  {/* Card 4: Economy */}
+                  {/* Card 4: Economy & Revenue */}
                   <div className="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 shadow-lg relative overflow-hidden">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold uppercase tracking-wider text-slate-400">SkillCoins Circulating</span>
-                      <Coins className="w-4 h-4 text-amber-400" />
+                      <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Revenue & SkillCoins</span>
+                      <CreditCard className="w-4 h-4 text-emerald-400" />
                     </div>
                     <div className="mt-3 flex items-baseline gap-2">
-                      <span className="text-3xl font-black text-amber-400">🪙 {metrics.overview.circulatingCredits}</span>
+                      <span className="text-3xl font-black text-emerald-400">
+                        ${(metrics.overview.totalRevenueUsd ?? 0).toFixed(2)}
+                      </span>
+                      <span className="text-xs text-amber-400 font-bold">
+                        • 🪙 {metrics.overview.circulatingCredits}
+                      </span>
                     </div>
-                    <p className="text-[11px] text-slate-400 mt-1">Platform Rating: {metrics.overview.averageRating} ★</p>
+                    <p className="text-[11px] text-slate-400 mt-1">
+                      {metrics.overview.paidOrdersCount || 0} paid orders ({metrics.overview.proMembersCount || 0} Pro) • Rating: {metrics.overview.averageRating} ★
+                    </p>
                   </div>
                 </div>
 

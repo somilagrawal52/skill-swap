@@ -24,6 +24,8 @@ import {
   Shield,
   MessageSquare,
   Calendar,
+  Wallet,
+  Crown,
 } from "lucide-react";
 
 const Navbar = () => {
@@ -180,11 +182,21 @@ const Navbar = () => {
           <div className="flex items-center gap-3">
             {isAuthenticated ? (
               <>
-                {/* Skill Credits Badge */}
-                <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800 shadow-sm" title="Skill Credits: Earn credits by teaching, spend credits with any mentor!">
+                {/* Skill Credits Badge (Clickable -> Wallet & Top-Up) */}
+                <Link
+                  to="/credits"
+                  className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-bold text-amber-800 shadow-sm transition"
+                  title="Credit Wallet: Earn by teaching or top up instant Skill Credits"
+                >
                   <span>🪙</span>
                   <span>{user?.credits ?? 3} Credits</span>
-                </div>
+                  {user?.isProMember && (
+                    <Crown className="w-3.5 h-3.5 text-amber-600 ml-0.5" />
+                  )}
+                  <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-amber-200/80 text-amber-900 text-[10px] font-black">
+                    +
+                  </span>
+                </Link>
 
                 {/* Notification Dropdown */}
                 <div className="relative" ref={notifRef}>
@@ -345,6 +357,17 @@ const Navbar = () => {
                         >
                           <Sparkles className="w-4 h-4 text-slate-400" /> Manage Skills
                         </Link>
+                        <Link
+                          to="/credits"
+                          className="flex items-center justify-between px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                        >
+                          <div className="flex items-center gap-2">
+                            <Wallet className="w-4 h-4 text-amber-500" /> Credit Wallet & Top-Up
+                          </div>
+                          <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded-full">
+                            {user?.credits ?? 3}
+                          </span>
+                        </Link>
                       </div>
 
                       <div className="border-t border-slate-100 pt-1">
@@ -422,6 +445,17 @@ const Navbar = () => {
                 className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50"
               >
                 <User className="w-5 h-5 text-slate-500" /> My Profile
+              </Link>
+              <Link
+                to="/credits"
+                className="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold text-amber-800 hover:bg-amber-50"
+              >
+                <div className="flex items-center gap-3">
+                  <Wallet className="w-5 h-5 text-amber-600" /> Credit Wallet & Top-Up
+                </div>
+                <span className="text-xs font-bold bg-amber-100 px-2 py-0.5 rounded-full">
+                  🪙 {user?.credits ?? 3}
+                </span>
               </Link>
               <button
                 onClick={logout}

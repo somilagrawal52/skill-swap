@@ -7,6 +7,7 @@ const Review = require("../Models/review");
 const SwapRequest = require("../Models/swaprequest");
 const ScheduledSession = require("../Models/session");
 const ClassroomRoom = require("../Models/classroom");
+const CreditTransaction = require("../Models/transaction");
 const { issueCertificatesForSwap } = require("../controllers/certificateController");
 
 const sampleUsers = [
@@ -528,6 +529,28 @@ async function seed() {
           ],
         });
         console.log("Seeded starter Collaborative Whiteboard classroom for Elena & Marcus");
+      }
+
+      // Seed initial paid credit order + barter credit entry for wallet/admin revenue preview
+      const existingOrder = await CreditTransaction.findOne({ transactionType: "purchase", status: "paid" });
+      if (!existingOrder) {
+        await CreditTransaction.create({
+          userId: elenaUser._id,
+          transactionType: "purchase",
+          provider: "stripe",
+          packageId: "learner_15",
+          packageName: "Learner Growth Pack (15 Credits)",
+          creditsDelta: 15,
+          amountCents: 1900,
+          currency: "USD",
+          status: "paid",
+          receiptNumber: "SS-PAY-DEMO-1001",
+          gatewayReference: "pi_demo_seed_1001",
+          paymentMethodLabel: "Visa •••• 4242",
+          notes: "Seeded sample Stripe credit top-up",
+          paidAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+        });
+        console.log("Seeded sample credit purchase transaction for revenue KPI preview");
       }
     }
 

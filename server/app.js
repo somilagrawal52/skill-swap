@@ -54,7 +54,16 @@ app.use(
   })
 );
 
-app.use(express.json({ limit: "10mb" }));
+app.use(
+  express.json({
+    limit: "10mb",
+    verify: (req, res, buf) => {
+      if (req.originalUrl && req.originalUrl.startsWith("/api/payments/webhooks")) {
+        req.rawBody = buf;
+      }
+    },
+  })
+);
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
 // Lightweight request logger for monitoring
@@ -81,6 +90,7 @@ const messageRoutes = require("./routes/messages");
 const certificateRoutes = require("./routes/certificates");
 const sessionRoutes = require("./routes/sessions");
 const classroomRoutes = require("./routes/classroom");
+const paymentRoutes = require("./routes/payments");
 
 // Register Endpoints
 app.use("/api/auth", authRoutes);
@@ -94,6 +104,7 @@ app.use("/api/messages", messageRoutes);
 app.use("/api/certificates", certificateRoutes);
 app.use("/api/sessions", sessionRoutes);
 app.use("/api/classroom", classroomRoutes);
+app.use("/api/payments", paymentRoutes);
 
 // Production Health & Diagnostic Check
 app.get("/api/health", (req, res) => {
